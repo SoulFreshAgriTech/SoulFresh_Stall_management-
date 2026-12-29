@@ -1,0 +1,25 @@
+
+from pydantic import BaseModel, Field
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(min_length=4, max_length=50)
+    password: str = Field(min_length=8, max_length=128)
+
+
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: str
+    expires_in: int
+    user_id: int
+    name: str
+    username: str
+    role: str
+
+
+class CurrentUserResponse(BaseModel):
+    id: int
+    name: str
+    username: str
+    role: str
+    is_active: bool

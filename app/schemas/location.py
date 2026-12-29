@@ -1,0 +1,51 @@
+from datetime import date
+from typing import Optional
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class LocationCreate(BaseModel):
+    location_name: str = Field(min_length=2, max_length=150)
+    address: str = Field(min_length=2, max_length=255)
+    city: str = Field(min_length=2, max_length=100)
+
+    market_type: Optional[str] = None
+    opening_days: Optional[list[str]] = None
+    planned_opening_date: Optional[date] = None
+    actual_opening_date: Optional[date] = None
+
+
+class LocationUpdate(BaseModel):
+    location_name: str = Field(min_length=2, max_length=150)
+    address: str = Field(min_length=2, max_length=255)
+    city: str = Field(min_length=2, max_length=100)
+
+    market_type: Optional[str] = None
+    opening_days: Optional[list[str]] = None
+    planned_opening_date: Optional[date] = None
+    actual_opening_date: Optional[date] = None
+
+
+class LocationStatusUpdate(BaseModel):
+    is_active: bool
+
+
+class BookingStatusUpdate(BaseModel):
+    is_booking_open: bool
+
+
+class LocationResponse(BaseModel):
+    id: int
+    location_name: str
+    address: str
+    city: str
+
+    market_type: Optional[str]
+    opening_days: Optional[list[str]]
+    planned_opening_date: Optional[date]
+    actual_opening_date: Optional[date]
+
+    is_active: bool
+    is_booking_open: bool
+
+    model_config = ConfigDict(from_attributes=True)
