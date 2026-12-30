@@ -1,5 +1,6 @@
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.routes.bookings import router as booking_router
 from app.routes.locations import router as location_router
@@ -11,13 +12,23 @@ from app.routes.payments import router as payments_router
 from app.routes.dashboard import router as dashboard_router
 from app.routes.reports import router as reports_router
 from app.routes.exports import router as exports_router
-
+from app.routes.areas import router as area_router
+from app.routes.main_location import router as main_location_router
+from app.routes.day_wise import router as day_wise_router
+from app.routes.imports import router as import_router
 
 app = FastAPI(
     title="Stall Management System",
     version="1.0"
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1)(:\d+)?",
+    allow_methods=["*"],
+    allow_headers=["*"],
+    expose_headers=["Content-Disposition"],
+)
 
 # Register Routers
 app.include_router(booking_router)
@@ -30,6 +41,10 @@ app.include_router(payments_router)
 app.include_router(dashboard_router)
 app.include_router(reports_router)
 app.include_router(exports_router)
+app.include_router(main_location_router)
+app.include_router(area_router)
+app.include_router(day_wise_router)
+app.include_router(import_router)
 
 
 @app.get("/")

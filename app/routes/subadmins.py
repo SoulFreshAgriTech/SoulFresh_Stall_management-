@@ -11,7 +11,8 @@ from app.schemas.subadmin import (
     RegistrationReview,
     RegistrationRequestResponse,
     SubAdminResponse,
-    SubAdminStatusUpdate
+    SubAdminStatusUpdate,
+    SubAdminPasswordReset
 )
 from app.security import hash_password, get_current_main_admin
 
@@ -224,6 +225,32 @@ def update_subadmin_status(
 
     subadmin.is_active = data.is_active
 
+    db.commit()
+    db.refresh(subadmin)
+
+    return subadmin
+
+
+# 7. Reset a Sub-admin's Forgotten Password
+@router.patch(
+    "/{user_id}/reset-password",
+    response_model=SubAdminResponse
+)
+def reset_subadmin_password(
+        user_id: int,
+        data: SubAdminPasswordReset,
+        db: Session = Depends(get_db),
+        admin: User = Depends(get_current_main_admin)
+):
+    subadmin = db.query(User).filter(
+        User.id == user_id,
+        User.role == "SUB_ADMIN"
+    ).first()
+
+    if not subadmin:
+        raise HTTPException(404, "Sub-admin not found")
+
+    subadmin.password_hash = hash_password(data.new_password)
     db.commit()
     db.refresh(subadmin)
 

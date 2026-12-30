@@ -43,8 +43,7 @@ def customer(admin_headers):
         "business_name": "Test Business",
         "product_type": "Vegetables",
         "partner_name": "Test Partner",
-        "partner_mobile": "9876543211",
-        "partnership_structure": "Partnership"
+        "partner_mobile": "9876543211"
     }
 
     response = requests.post(
@@ -65,6 +64,7 @@ def test_create_customer(admin_headers):
         "name": "New Test Customer",
         "mobile": mobile,
         "address": "Pune",
+        "product_type": "Vegetables",
         "pan_number": "abcde1234f"
     }
 
@@ -88,7 +88,10 @@ def test_create_customer(admin_headers):
 def test_duplicate_mobile_rejected(admin_headers, customer):
     payload = {
         "name": "Duplicate Customer",
-        "mobile": customer["mobile"]
+        "mobile": customer["mobile"],
+        "address": "Pune",
+        "product_type": "Vegetables",
+        "aadhaar_last4": "1234"
     }
 
     response = requests.post(
@@ -175,7 +178,11 @@ def test_update_duplicate_mobile_rejected(admin_headers, customer):
 
     other = requests.post(
         f"{BASE_URL}/customers/",
-        json={"name": "Other Customer", "mobile": other_mobile},
+        json={
+            "name": "Other Customer", "mobile": other_mobile,
+            "address": "Pune", "product_type": "Vegetables",
+            "aadhaar_last4": "1234"
+        },
         headers=admin_headers,
         timeout=TIMEOUT
     )
