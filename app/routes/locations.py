@@ -107,6 +107,59 @@ def validate_opening_days(opening_days):
 
 # IS THE MAIN LOCATION ABOVE THIS AREA ACTIVE?
 # Old areas that are not linked to a Main Location yet are allowed.
+
+def validate_market_hierarchy(
+        db: Session,
+        main_location_id: int,
+        area_id: int,
+        market_city: str
+):
+    main_location = db.query(MainLocation).filter(
+        MainLocation.id == main_location_id
+    ).first()
+
+    if not main_location:
+        raise HTTPException(
+            status_code=404,
+            detail="Main Location not found"
+        )
+
+    if not main_location.is_active:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot create or assign market under inactive Main Location"
+        )
+
+    area = db.query(Area).filter(
+        Area.id == area_id
+    ).first()
+
+    if not area:
+        raise HTTPException(
+            status_code=404,
+            detail="Area not found"
+        )
+
+    if not area.is_active:
+        raise HTTPException(
+            status_code=400,
+            detail="Cannot create or assign market under inactive Area"
+        )
+
+    if area.main_location_id != main_location_id:
+        raise HTTPException(
+            status_code=400,
+            detail="Selected Area does not belong to the selected Main Location"
+        )
+
+    if area.city.strip().casefold() != market_city.strip().casefold():
+        raise HTTPException(
+            status_code=400,
+            detail="Market city must match the selected Area's city"
+        )
+
+    return area
+
 def main_location_is_active(db: Session, area: Area) -> bool:
     if area.main_location_id is None:
         return True
@@ -116,7 +169,6 @@ def main_location_is_active(db: Session, area: Area) -> bool:
     ).first()
 
     return main_location is not None and main_location.is_active
-
 
 # GET DAY-WISE MARKET COUNT
 @router.get("/days/summary")
@@ -233,42 +285,25 @@ def create_location(
         db: Session = Depends(get_db),
         current_user: User = Depends(require_roles("MAIN_ADMIN"))
 ):
-    area = db.query(Area).filter(
-        Area.id == location_data.area_id
-    ).first()
-
-    if not area:
-        raise HTTPException(404, "Area not found")
-
-    if not area.is_active:
-        raise HTTPException(400, "Cannot create market under inactive area")
-
-    if not main_location_is_active(db, area):
-        raise HTTPException(
-            400,
-            "Cannot create market under inactive Main Location"
-        )
+    validate_market_hierarchy(
+        db=db,
+        main_location_id=location_data.main_location_id,
+        area_id=location_data.area_id,
+        market_city=location_data.city
+    )
 
     validate_opening_days(location_data.opening_days)
 
-    if area.city.strip().casefold() != location_data.city.strip().casefold():
-        raise HTTPException(
-            400,
-            "Market city must match the selected area's city"
-        )
-
     new_location = Location(
         area_id=location_data.area_id,
-        location_name=location_data.location_name.strip(),
-        address=location_data.address.strip(),
-        city=location_data.city.strip(),
-
+        location_name=location_data.location_name,
+        address=location_data.address,
+        city=location_data.city,
         market_type=location_data.market_type,
         opening_days=location_data.opening_days,
         layout_type=location_data.layout_type,
         planned_opening_date=location_data.planned_opening_date,
         actual_opening_date=location_data.actual_opening_date,
-
         is_active=True,
         is_booking_open=True
     )
@@ -425,6 +460,7 @@ def get_market_details(
 
 
 # UPDATE MARKET - MAIN ADMIN ONLY
+
 @router.put("/{location_id}", response_model=LocationResponse)
 def update_location(
         location_id: int,
@@ -441,37 +477,39 @@ def update_location(
 
     update_data = location_data.model_dump(exclude_unset=True)
 
-    validate_opening_days(update_data.get("opening_days"))
-
     new_area_id = update_data.get("area_id", location.area_id)
 
-    if new_area_id is None and location.area_id is not None:
-        raise HTTPException(400, "Market must stay linked to an Area")
+    new_main_location_id = update_data.get("main_location_id")
 
-    if new_area_id is not None:
-        area = db.query(Area).filter(
-            Area.id == new_area_id
-        ).first()
+    if new_main_location_id is None:
+        if new_area_id is not None:
+            area = db.query(Area).filter(
+                Area.id == new_area_id
+            ).first()
 
-        if not area:
-            raise HTTPException(404, "Area not found")
+            if not area:
+                raise HTTPException(404, "Area not found")
 
-        if not area.is_active:
-            raise HTTPException(400, "Cannot assign market to inactive area")
+            new_main_location_id = area.main_location_id
 
-        if not main_location_is_active(db, area):
-            raise HTTPException(
-                400,
-                "Cannot assign market to inactive Main Location"
-            )
+    if new_area_id is None or new_main_location_id is None:
+        raise HTTPException(
+            400,
+            "Market must be linked to an Area under a Main Location"
+        )
 
-        new_city = update_data.get("city", location.city)
+    new_city = update_data.get("city", location.city)
 
-        if area.city.strip().casefold() != new_city.strip().casefold():
-            raise HTTPException(
-                400,
-                "Market city must match the selected area's city"
-            )
+    validate_market_hierarchy(
+        db=db,
+        main_location_id=new_main_location_id,
+        area_id=new_area_id,
+        market_city=new_city
+    )
+
+    validate_opening_days(update_data.get("opening_days"))
+
+    update_data.pop("main_location_id", None)
 
     for field in ["location_name", "address", "city"]:
         if field in update_data:

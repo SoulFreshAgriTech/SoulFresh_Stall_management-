@@ -1,3 +1,4 @@
+
 from datetime import date
 from typing import Literal, Optional
 
@@ -9,6 +10,7 @@ LayoutType = Literal["ROW", "CURVE", "LOOP"]
 class LocationCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
+    main_location_id: int = Field(gt=0)
     area_id: int = Field(gt=0)
 
     location_name: str = Field(min_length=2, max_length=150)
@@ -26,6 +28,7 @@ class LocationCreate(BaseModel):
 class LocationUpdate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
+    main_location_id: Optional[int] = Field(default=None, gt=0)
     area_id: Optional[int] = Field(default=None, gt=0)
 
     location_name: str = Field(min_length=2, max_length=150)
