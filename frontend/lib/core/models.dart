@@ -59,6 +59,7 @@ class Customer {
       : id = json['id'] as int,
         name = json['name'] as String,
         mobile = json['mobile'] as String,
+        address = ((json['address'] ?? '') as String).trim(),
         business = (json['business_name'] ?? '') as String,
         product = (json['product_type'] ?? '') as String,
         isActive = json['is_active'] as bool;
@@ -67,6 +68,7 @@ class Customer {
   final int id;
   final String name;
   final String mobile;
+  final String address;
   final String business;
   final String product;
   final bool isActive;

@@ -7,6 +7,7 @@ import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/date_bar.dart';
 import 'booking_detail_screen.dart';
+import 'customer_form_screen.dart';
 import 'customer_picker_screen.dart';
 
 /// Book a stall in three steps, or change an existing booking on one page.
@@ -85,9 +86,16 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
   }
 
   Future<void> _pickCustomer() async {
-    final picked =
+    var picked =
         await openPage<Customer>(context, const CustomerPickerScreen());
     if (picked == null || !mounted) return;
+    // Customers saved before the address became compulsory may not have one.
+    if (_isNew && picked.address.isEmpty) {
+      showMessage(context, 'Add the address of ${picked.name} before booking.');
+      picked = await openPage<Customer>(
+          context, CustomerFormScreen(customer: picked));
+      if (picked == null || !mounted) return;
+    }
     setState(() {
       _customer = picked;
       _customerError = null;
