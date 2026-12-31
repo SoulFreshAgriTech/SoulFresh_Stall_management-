@@ -1,0 +1,33 @@
+name: stall_management
+description: Bazaar and stall booking for market staff.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+  flutter: ">=3.24.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  file_selector: ^1.0.3
+  http: ^1.2.0
+  http_parser: ^4.0.2
+  image_picker: ^1.1.0
+  share_plus: ^10.1.4
+  shared_preferences: ^2.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Mukta
+      fonts:
+        - asset: assets/fonts/Mukta-400.ttf
+        - asset: assets/fonts/Mukta-600.ttf
+          weight: 600
+        - asset: assets/fonts/Mukta-700.ttf
+          weight: 700
