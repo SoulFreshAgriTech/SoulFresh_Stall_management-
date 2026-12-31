@@ -180,23 +180,6 @@ def update_customer(
 
     update_data = data.model_dump(exclude_unset=True)
 
-    # Validate final customer identity details
-    final_aadhaar = update_data.get(
-        "aadhaar_last4",
-        customer.aadhaar_last4
-    )
-
-    final_pan = update_data.get(
-        "pan_number",
-        customer.pan_number
-    )
-
-    if not final_aadhaar and not final_pan:
-        raise HTTPException(
-            status_code=422,
-            detail="Customer must have Aadhaar last 4 digits or PAN number"
-        )
-
     # Required fields cannot be cleared
     for required_field in ("name", "address", "product_type"):
         if required_field in update_data:

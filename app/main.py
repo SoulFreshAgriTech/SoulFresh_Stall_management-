@@ -16,6 +16,8 @@ from app.routes.areas import router as area_router
 from app.routes.main_location import router as main_location_router
 from app.routes.day_wise import router as day_wise_router
 from app.routes.imports import router as import_router
+from app.routes.layouts import router as layout_router
+from app.routes.location_import import router as location_import_router
 
 app = FastAPI(
     title="Stall Management System",
@@ -31,6 +33,9 @@ app.add_middleware(
 )
 
 # Register Routers
+# These two come first: "/areas/bazaars" must not be read as an area ID.
+app.include_router(layout_router)
+app.include_router(location_import_router)
 app.include_router(booking_router)
 app.include_router(location_router)
 app.include_router(stall_router)

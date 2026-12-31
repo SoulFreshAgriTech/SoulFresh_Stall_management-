@@ -38,11 +38,6 @@ class CustomerCreate(BaseModel):
     @model_validator(mode="after")
     def validate_identity_proof(self):
 
-        if not self.aadhaar_last4 and not self.pan_number:
-            raise ValueError(
-                "Please provide Aadhaar details or PAN number"
-            )
-
         if self.aadhaar_last4:
             if not self.aadhaar_last4.isdigit():
                 raise ValueError(
@@ -81,8 +76,9 @@ class CustomerResponse(BaseModel):
     name: str
     mobile: str
     alternate_mobile: str | None
-    address: str
-    product_type: str
+    # Customers added before these became required may not have them.
+    address: str | None
+    product_type: str | None
     aadhaar_last4: str | None
     pan_number: str | None
     business_name: str | None

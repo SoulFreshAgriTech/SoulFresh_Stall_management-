@@ -15,6 +15,12 @@ from app.schemas.location import (
 )
 
 from app.security import require_roles
+from app.services.places import (
+    NO_LOCATION,
+    get_or_create_area,
+    place_text,
+    same_place
+)
 
 
 router = APIRouter(
@@ -110,10 +116,25 @@ def validate_opening_days(opening_days):
 
 def validate_market_hierarchy(
         db: Session,
-        main_location_id: int,
+        main_location_id: int | None,
         area_id: int,
         market_city: str
 ):
+    # Not sent: use the Main Location that the Area belongs to
+    if main_location_id is None:
+        area = db.query(Area).filter(Area.id == area_id).first()
+
+        if not area:
+            raise HTTPException(404, "Area not found")
+
+        if area.main_location_id is None:
+            raise HTTPException(
+                400,
+                "Link this Area to a Main Location first"
+            )
+
+        main_location_id = area.main_location_id
+
     main_location = db.query(MainLocation).filter(
         MainLocation.id == main_location_id
     ).first()
@@ -285,6 +306,12 @@ def create_location(
         db: Session = Depends(get_db),
         current_user: User = Depends(require_roles("MAIN_ADMIN"))
 ):
+    # The app sends only the place, such as "Shivajinagar, PMC"
+    if location_data.area_id is None:
+        area = get_or_create_area(db, location_data.city)
+        location_data.area_id = area.id
+        location_data.city = area.city
+
     validate_market_hierarchy(
         db=db,
         main_location_id=location_data.main_location_id,
@@ -302,6 +329,7 @@ def create_location(
         market_type=location_data.market_type,
         opening_days=location_data.opening_days,
         layout_type=location_data.layout_type,
+        caretakers=location_data.caretakers,
         planned_opening_date=location_data.planned_opening_date,
         actual_opening_date=location_data.actual_opening_date,
         is_active=True,
@@ -477,6 +505,37 @@ def update_location(
 
     update_data = location_data.model_dump(exclude_unset=True)
 
+    # An imported bazaar may be edited before its location is known.
+    no_place_yet = (
+        location.area_id is None
+        and update_data.get("area_id") is None
+        and location.city == update_data["city"] == NO_LOCATION
+    )
+
+    # The app sends only the place, such as "Shivajinagar, PMC"
+    if update_data.get("area_id") is None and not no_place_yet:
+        update_data.pop("area_id", None)
+        old_area = (
+            db.get(Area, location.area_id) if location.area_id else None
+        )
+        old_main_location = (
+            db.get(MainLocation, old_area.main_location_id)
+            if old_area and old_area.main_location_id else None
+        )
+        place = update_data["city"]
+
+        if old_main_location and (
+                place.casefold() == location.city.strip().casefold()
+                or same_place(
+                    place, place_text(location, old_area, old_main_location)
+                )
+        ):
+            update_data["city"] = location.city
+        else:
+            area = get_or_create_area(db, place)
+            update_data["area_id"] = area.id
+            update_data["city"] = area.city
+
     new_area_id = update_data.get("area_id", location.area_id)
 
     new_main_location_id = update_data.get("main_location_id")
@@ -492,20 +551,21 @@ def update_location(
 
             new_main_location_id = area.main_location_id
 
-    if new_area_id is None or new_main_location_id is None:
-        raise HTTPException(
-            400,
-            "Market must be linked to an Area under a Main Location"
+    if not no_place_yet:
+        if new_area_id is None or new_main_location_id is None:
+            raise HTTPException(
+                400,
+                "Market must be linked to an Area under a Main Location"
+            )
+
+        new_city = update_data.get("city", location.city)
+
+        validate_market_hierarchy(
+            db=db,
+            main_location_id=new_main_location_id,
+            area_id=new_area_id,
+            market_city=new_city
         )
-
-    new_city = update_data.get("city", location.city)
-
-    validate_market_hierarchy(
-        db=db,
-        main_location_id=new_main_location_id,
-        area_id=new_area_id,
-        market_city=new_city
-    )
 
     validate_opening_days(update_data.get("opening_days"))
 
