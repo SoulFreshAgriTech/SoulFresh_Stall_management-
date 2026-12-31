@@ -22,20 +22,22 @@ class CustomerFormScreen extends StatefulWidget {
 }
 
 class _CustomerFormScreenState extends State<CustomerFormScreen> {
-  static const _optional = {
-    'business_name': 'Business name',
-    'product_type': 'Products sold',
-    'alternate_mobile': 'Other mobile number',
+  static const _fields = {
     'address': 'Address',
+    'product_type': 'Products sold',
+    'business_name': 'Business name',
+    'alternate_mobile': 'Other mobile number',
+    'aadhaar_last4': 'Aadhaar, last 4 digits',
     'pan_number': 'PAN',
     'partner_name': 'Partner name',
     'partner_mobile': 'Partner mobile',
-    'partnership_structure': 'Partnership type',
   };
+  static const _required = {'address', 'product_type'};
   static const _limits = {
     'business_name': 150,
     'alternate_mobile': 15,
     'address': 255,
+    'aadhaar_last4': 4,
     'pan_number': 10,
     'partner_mobile': 15,
   };
@@ -46,7 +48,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
   late final _mobile =
       TextEditingController(text: widget.customer?.mobile ?? widget.mobile);
   late final Map<String, TextEditingController> _more = {
-    for (final key in _optional.keys)
+    for (final key in _fields.keys)
       key: TextEditingController(
           text: widget.customer?.json[key] as String? ?? ''),
   };
@@ -95,12 +97,21 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
       return;
     }
     if (!mounted) return;
+    if (widget.customer == null) {
+      // A new customer has no id yet, so the photo is sent after saving.
+      setState(() => _photo = bytes);
+      return;
+    }
     final ok = await attempt(context, () => api.uploadPhoto(_photoPath, bytes),
         success: 'Photo saved');
     if (ok && mounted) setState(() => _photo = bytes);
   }
 
   Future<void> _deletePhoto() async {
+    if (widget.customer == null) {
+      setState(() => _photo = null);
+      return;
+    }
     final yes = await confirm(context,
         title: 'Delete this photo?',
         message: 'This cannot be undone.',
@@ -119,6 +130,44 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
     if (ok && mounted) setState(() => _active = value);
   }
 
+  String? _check(String key, String value) {
+    final text = value.trim();
+    if (key == 'address' && text.length < 3) return 'Enter the address';
+    if (key == 'product_type' && text.length < 2) {
+      return 'Enter what they sell, for example Vegetables';
+    }
+    if (text.isEmpty) return null;
+    if (key == 'aadhaar_last4' && !RegExp(r'^\d{4}$').hasMatch(text)) {
+      return 'Enter only the last 4 digits';
+    }
+    if (key == 'pan_number' &&
+        !RegExp(r'^[A-Za-z]{5}\d{4}[A-Za-z]$').hasMatch(text)) {
+      return 'Enter a PAN like ABCDE1234F';
+    }
+    return null;
+  }
+
+  TextInputType? _keyboard(String key) {
+    if (key.endsWith('mobile')) return TextInputType.phone;
+    if (key == 'aadhaar_last4') return TextInputType.number;
+    return null;
+  }
+
+  /// The customer is already saved here, so a photo problem must not make the
+  /// user save the same customer twice.
+  Future<void> _sendNewPhoto(Customer customer) async {
+    final photo = _photo;
+    if (photo == null) return;
+    try {
+      await api.uploadPhoto('/customers/${customer.id}/photo', photo);
+    } on ApiException catch (e) {
+      if (mounted) {
+        showMessage(context,
+            'Customer added, but the photo was not saved. ${e.message}');
+      }
+    }
+  }
+
   Future<void> _save() async {
     if (!_form.currentState!.validate()) return;
     final body = <String, dynamic>{
@@ -135,7 +184,9 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
           ? await api.post('/customers/', body)
           : await api.patch('/customers/${old.id}', body));
     }, success: old == null ? 'Customer added' : 'Customer saved');
-    if (ok && mounted) Navigator.pop(context, saved);
+    if (!ok) return;
+    if (old == null) await _sendNewPhoto(saved!);
+    if (mounted) Navigator.pop(context, saved);
   }
 
   @override
@@ -152,7 +203,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (!isNew) ...[_photoRow(), const SizedBox(height: 16)],
+                _photoRow(),
+                const SizedBox(height: 16),
                 Field(
                   label: 'Full name',
                   controller: _name,
@@ -169,14 +221,15 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                       ? null
                       : 'Enter a mobile number with at least 10 digits',
                 ),
-                for (final entry in _optional.entries) ...[
+                for (final entry in _fields.entries) ...[
                   Field(
-                    label: '${entry.value} (optional)',
+                    label: _required.contains(entry.key)
+                        ? entry.value
+                        : '${entry.value} (optional)',
                     controller: _more[entry.key]!,
                     maxLength: _limits[entry.key] ?? 100,
-                    keyboard: entry.key.endsWith('mobile')
-                        ? TextInputType.phone
-                        : null,
+                    keyboard: _keyboard(entry.key),
+                    validator: (v) => _check(entry.key, v),
                   ),
                   if (entry.key == 'product_type')
                     TypeSuggestions(_more[entry.key]!),
@@ -189,12 +242,6 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                         'Inactive customers are hidden when booking'),
                     value: _active,
                     onChanged: _setActive,
-                  )
-                else
-                  const Padding(
-                    padding: EdgeInsets.only(bottom: 12),
-                    child: Text('You can add a photo after saving.',
-                        style: TextStyle(color: AppColors.muted)),
                   ),
                 const SizedBox(height: 8),
                 BusyButton(
@@ -229,6 +276,14 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
       const SizedBox(width: 12),
       Expanded(
         child: Wrap(spacing: 4, children: [
+          const Padding(
+            padding: EdgeInsets.only(left: 12),
+            child: SizedBox(
+              width: double.infinity,
+              child: Text('Photo (optional)',
+                  style: TextStyle(color: AppColors.muted)),
+            ),
+          ),
           TextButton.icon(
             onPressed: () => _pickPhoto(ImageSource.camera),
             icon: const Icon(Icons.photo_camera_outlined),
@@ -243,7 +298,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
             TextButton.icon(
               onPressed: _deletePhoto,
               icon: const Icon(Icons.delete_outline),
-              label: const Text('Delete photo'),
+              label: Text(
+                  widget.customer == null ? 'Remove photo' : 'Delete photo'),
             ),
         ]),
       ),
