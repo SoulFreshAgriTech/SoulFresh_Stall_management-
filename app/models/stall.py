@@ -3,6 +3,7 @@ from sqlalchemy import (
     Integer,
     String,
     Boolean,
+    Float,
     ForeignKey,
     UniqueConstraint
 )
@@ -36,3 +37,10 @@ class Stall(Base):
     total_table_count = Column(Integer, nullable=False, default=1)
 
     is_active = Column(Boolean, default=True)
+
+    # Place on the bazaar map. Empty until the stall is placed.
+    pos_x = Column(Float, nullable=True)
+    pos_y = Column(Float, nullable=True)
+    width = Column(Float, nullable=True)
+    height = Column(Float, nullable=True)
+    rotation = Column(Float, nullable=True)

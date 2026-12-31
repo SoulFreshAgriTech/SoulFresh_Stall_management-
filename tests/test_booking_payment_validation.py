@@ -3,6 +3,8 @@ import os
 import requests
 from decimal import Decimal
 
+from tests.test_booking_apis import admin_headers, create_booking, test_data
+
 BASE_URL = "http://127.0.0.1:8003"
 TIMEOUT = 15
 
@@ -34,7 +36,6 @@ def login():
     )
 
     print("LOGIN RESPONSE:", response.status_code, flush=True)
-    print("LOGIN BODY:", response.text, flush=True)
 
     assert response.status_code == 200, (
         f"Login failed: {response.status_code} - {response.text}"
@@ -49,7 +50,7 @@ def login():
     }
 
 
-def test_booking_payment_validation():
+def test_booking_payment_validation(admin_headers, test_data):
 
     print("\nTEST STARTED", flush=True)
 
@@ -58,6 +59,22 @@ def test_booking_payment_validation():
     )
 
     print("CREDENTIALS FOUND", flush=True)
+
+    # STEP 0: Make sure one booking with a payment exists
+    booking = create_booking(admin_headers, test_data)
+    assert booking.status_code == 201, booking.text
+
+    payment = requests.post(
+        f"{BASE_URL}/payments/",
+        headers=admin_headers,
+        json={
+            "booking_id": booking.json()["id"],
+            "amount": "100.00",
+            "payment_mode": "CASH"
+        },
+        timeout=TIMEOUT
+    )
+    assert payment.status_code == 201, payment.text
 
     # STEP 1: Login
     headers = login()

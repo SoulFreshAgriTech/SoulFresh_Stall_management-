@@ -41,7 +41,10 @@ def customer(admin_headers):
         headers=admin_headers,
         json={
             "name": "Photo Test Customer",
-            "mobile": mobile
+            "mobile": mobile,
+            "address": "Test Address",
+            "product_type": "Vegetables",
+            "aadhaar_last4": "1234"
         }
     )
 

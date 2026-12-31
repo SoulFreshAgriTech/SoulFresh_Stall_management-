@@ -7,6 +7,8 @@ from decimal import Decimal
 import pytest
 import requests
 
+from tests.helpers import get_test_area_id
+
 BASE_URL = "http://127.0.0.1:8003"
 TIMEOUT = 15
 
@@ -43,7 +45,10 @@ def test_data(admin_headers):
         f"{BASE_URL}/customers/",
         json={
             "name": "Booking Test Customer",
-            "mobile": unique_mobile()
+            "mobile": unique_mobile(),
+            "address": "Test Address",
+            "product_type": "Vegetables",
+            "aadhaar_last4": "1234"
         },
         headers=admin_headers,
         timeout=TIMEOUT
@@ -56,7 +61,10 @@ def test_data(admin_headers):
         f"{BASE_URL}/customers/",
         json={
             "name": "Booking Test Customer Two",
-            "mobile": unique_mobile()
+            "mobile": unique_mobile(),
+            "address": "Test Address",
+            "product_type": "Vegetables",
+            "aadhaar_last4": "1234"
         },
         headers=admin_headers,
         timeout=TIMEOUT
@@ -68,6 +76,7 @@ def test_data(admin_headers):
     location_response = requests.post(
         f"{BASE_URL}/locations/",
         json={
+            "area_id": get_test_area_id(admin_headers),
             "location_name": f"Booking Test Market {time.time_ns()}",
             "address": "Test Address",
             "city": "Pune",

@@ -60,15 +60,46 @@ def create_customer(
 
     customer = Customer(
         name=data.name.strip(),
+
         mobile=mobile,
-        alternate_mobile=data.alternate_mobile.strip() if data.alternate_mobile else None,
-        address=data.address.strip() if data.address else None,
-        pan_number=data.pan_number.strip().upper() if data.pan_number else None,
-        business_name=data.business_name.strip() if data.business_name else None,
-        product_type=data.product_type.strip() if data.product_type else None,
-        partner_name=data.partner_name.strip() if data.partner_name else None,
-        partner_mobile=data.partner_mobile.strip() if data.partner_mobile else None,
-        partnership_structure=data.partnership_structure.strip() if data.partnership_structure else None,
+
+        alternate_mobile=(
+            data.alternate_mobile.strip()
+            if data.alternate_mobile else None
+        ),
+
+        # Required fields
+        address=data.address.strip(),
+
+        product_type=data.product_type.strip(),
+
+        # Identity Proof
+        aadhaar_last4=(
+            data.aadhaar_last4.strip()
+            if data.aadhaar_last4 else None
+        ),
+
+        pan_number=(
+            data.pan_number.strip().upper()
+            if data.pan_number else None
+        ),
+
+        # Optional fields
+        business_name=(
+            data.business_name.strip()
+            if data.business_name else None
+        ),
+
+        partner_name=(
+            data.partner_name.strip()
+            if data.partner_name else None
+        ),
+
+        partner_mobile=(
+            data.partner_mobile.strip()
+            if data.partner_mobile else None
+        ),
+
         is_active=True
     )
 
@@ -148,6 +179,18 @@ def update_customer(
         raise HTTPException(404, "Customer not found")
 
     update_data = data.model_dump(exclude_unset=True)
+
+    # Required fields cannot be cleared
+    for required_field in ("name", "address", "product_type"):
+        if required_field in update_data:
+            value = update_data[required_field]
+
+            if value is None or not str(value).strip():
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"{required_field} cannot be empty"
+                )
+
 
     if "mobile" in update_data and update_data["mobile"] is not None:
         update_data["mobile"] = update_data["mobile"].strip()

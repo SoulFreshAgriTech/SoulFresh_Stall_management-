@@ -36,7 +36,28 @@ def admin_headers():
 def test_location(admin_headers):
     unique = str(int(time.time()))
 
+    main_location = requests.post(
+        f"{BASE_URL}/main-locations/",
+        json={"name": f"API Test Main {unique}", "city": "Pune"},
+        headers=admin_headers,
+        timeout=TIMEOUT
+    )
+    assert main_location.status_code == 201, main_location.text
+
+    area = requests.post(
+        f"{BASE_URL}/areas/",
+        json={
+            "main_location_id": main_location.json()["id"],
+            "area_name": f"API Test Area {unique}",
+            "city": "Pune"
+        },
+        headers=admin_headers,
+        timeout=TIMEOUT
+    )
+    assert area.status_code == 201, area.text
+
     payload = {
+        "area_id": area.json()["id"],
         "location_name": f"API Test Market {unique}",
         "address": "Kharadi Pune",
         "city": "Pune",
@@ -212,7 +233,7 @@ def test_cannot_open_booking_for_inactive_location(admin_headers, test_location)
         )
 
         assert response.status_code == 400
-        assert "Inactive location" in response.text
+        assert "Inactive market" in response.text
 
         print("PASS: Inactive location cannot open bookings")
 

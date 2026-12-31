@@ -137,6 +137,15 @@ def verify_password(password: str, stored_hash: str) -> bool:
         return False
 
 
+# Changes whenever the password changes, so old tokens stop working.
+def password_fingerprint(user: User) -> str:
+    return hmac.new(
+        JWT_SECRET_KEY.encode(),
+        user.password_hash.encode(),
+        hashlib.sha256
+    ).hexdigest()[:16]
+
+
 # 3. Generate JWT Access Token
 def create_access_token(user: User) -> str:
 
@@ -145,6 +154,7 @@ def create_access_token(user: User) -> str:
     payload = {
         "sub": str(user.id),
         "role": user.role,
+        "pwd": password_fingerprint(user),
         "iat": now,
         "exp": now + timedelta(minutes=JWT_EXPIRE_MINUTES)
     }
@@ -173,6 +183,7 @@ def get_current_user(
 
         user_id = int(payload.get("sub"))
         token_role = payload.get("role")
+        token_password = str(payload.get("pwd", ""))
 
     except (jwt.InvalidTokenError, TypeError, ValueError):
         raise HTTPException(
@@ -194,6 +205,16 @@ def get_current_user(
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="User role has changed. Please login again."
+        )
+
+    if not hmac.compare_digest(
+            token_password.encode(),
+            password_fingerprint(user).encode()
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Please login again",
+            headers={"WWW-Authenticate": "Bearer"}
         )
 
     return user

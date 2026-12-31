@@ -48,5 +48,6 @@ class BookingResponse(BaseModel):
     total_charges: Decimal
 
     booking_status: str
+    created_by: int | None = None
 
     model_config = ConfigDict(from_attributes=True)

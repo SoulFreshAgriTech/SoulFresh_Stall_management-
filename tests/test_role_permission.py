@@ -5,6 +5,8 @@ import pytest
 
 from dotenv import load_dotenv
 
+from tests.helpers import get_test_area_id, sub_admin
+
 # Backend folder मधील .env load करणे
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENV_PATH = os.path.join(BASE_DIR, ".env")
@@ -15,9 +17,6 @@ BASE_URL = "http://127.0.0.1:8003"
 
 MAIN_ADMIN_USERNAME = os.getenv("MAIN_ADMIN_USERNAME")
 MAIN_ADMIN_PASSWORD = os.getenv("MAIN_ADMIN_PASSWORD")
-
-SUB_ADMIN_USERNAME = os.getenv("SUB_ADMIN_USERNAME")
-SUB_ADMIN_PASSWORD = os.getenv("SUB_ADMIN_PASSWORD")
 
 
 def login(username, password):
@@ -43,10 +42,8 @@ def test_main_admin_and_subadmin_permissions():
     # Credentials environment variables मधून घेणे
     assert all([
         MAIN_ADMIN_USERNAME,
-        MAIN_ADMIN_PASSWORD,
-        SUB_ADMIN_USERNAME,
-        SUB_ADMIN_PASSWORD
-    ]), "Please set all four login environment variables."
+        MAIN_ADMIN_PASSWORD
+    ]), "Set MAIN_ADMIN_USERNAME and MAIN_ADMIN_PASSWORD"
 
     # 1. Login both users
     admin_token = login(
@@ -54,19 +51,16 @@ def test_main_admin_and_subadmin_permissions():
         MAIN_ADMIN_PASSWORD
     )
 
-    subadmin_token = login(
-        SUB_ADMIN_USERNAME,
-        SUB_ADMIN_PASSWORD
-    )
-
     admin_headers = {
         "Authorization": f"Bearer {admin_token}"
     }
 
-    subadmin_headers = {
-        "Authorization": f"Bearer {subadmin_token}"
-    }
+    # A temporary Sub Admin, deactivated again at the end
+    with sub_admin(admin_headers) as account:
+        check_permissions(admin_headers, account["headers"])
 
+
+def check_permissions(admin_headers, subadmin_headers):
     # Unique location name
     unique_id = str(int(time.time()))
 
@@ -75,6 +69,7 @@ def test_main_admin_and_subadmin_permissions():
         f"{BASE_URL}/locations/",
         headers=admin_headers,
         json={
+            "area_id": get_test_area_id(admin_headers),
             "location_name": f"Test Market {unique_id}",
             "address": "Pune Test Address",
             "city": "Pune"
