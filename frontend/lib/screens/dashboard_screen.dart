@@ -6,7 +6,9 @@ import '../core/api.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/modern.dart';
 import '../widgets/cards.dart';
+import '../widgets/market_scene.dart';
 import 'booking_detail_screen.dart';
 
 typedef _Data = ({
@@ -79,41 +81,43 @@ class _TodayBand extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final figures = [
-      ('Bookings today', '${summary['today_confirmed_bookings']}'),
-      ('Still to collect', money(summary['pending_payment_amount'])),
-      ('Active stalls', '${summary['active_stalls']}'),
-      ('Active customers', '${summary['active_customers']}'),
+      (
+        'Bookings today',
+        '${summary['today_confirmed_bookings']}',
+        Icons.event_available_outlined,
+        AppColors.royal
+      ),
+      (
+        'Still to collect',
+        money(summary['pending_payment_amount']),
+        Icons.currency_rupee,
+        AppColors.amber
+      ),
+      (
+        'Active stalls',
+        '${summary['active_stalls']}',
+        Icons.storefront_outlined,
+        AppColors.mint
+      ),
+      (
+        'Active customers',
+        '${summary['active_customers']}',
+        Icons.people_outline,
+        AppColors.coral
+      ),
     ];
     return LayoutBuilder(builder: (context, box) {
-      final columns = box.maxWidth < 640 ? 2 : 4;
+      final columns = box.maxWidth < 900 ? 2 : 4;
       final width = (box.maxWidth - 12 * (columns - 1)) / columns;
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _collection(),
         const SizedBox(height: 12),
         Wrap(spacing: 12, runSpacing: 12, children: [
-          for (final (label, value) in figures)
+          for (final (label, value, icon, color) in figures)
             SizedBox(
               width: width,
-              child: Panel(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: AppColors.muted)),
-                    const SizedBox(height: 4),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(value,
-                          style: const TextStyle(
-                              fontSize: 24,
-                              height: 1.2,
-                              fontWeight: FontWeight.w600)),
-                    ),
-                  ],
-                ),
-              ),
+              child: FigureCard(
+                  icon: icon, color: color, label: label, value: value),
             ),
         ]),
       ]);
@@ -121,35 +125,49 @@ class _TodayBand extends StatelessWidget {
   }
 
   Widget _collection() {
-    return Panel(
-      padding: const EdgeInsets.all(24),
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.end,
-        spacing: 20,
-        runSpacing: 18,
-        children: [
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Collected today, ${shortDate(today())}',
-                  style: const TextStyle(fontSize: 16, color: AppColors.muted)),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(money(summary['today_collection']),
-                    style: const TextStyle(
-                        fontSize: 48,
-                        height: 1.2,
-                        fontWeight: FontWeight.w700)),
-              ),
-            ],
-          ),
-          FilledButton(
-            onPressed: onOpenBazaars,
-            child: const Text('Book a stall'),
-          ),
-        ],
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(22),
+      child: ColoredBox(
+        color: AppColors.night,
+        child: LayoutBuilder(builder: (context, box) {
+          final text = Padding(
+            padding: const EdgeInsets.fromLTRB(28, 24, 28, 26),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Collected today',
+                    style: TextStyle(fontSize: 17, color: Color(0xFFC6D6EE))),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(money(summary['today_collection']),
+                      style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 54,
+                          height: 1.2,
+                          fontWeight: FontWeight.w700)),
+                ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.amber,
+                      foregroundColor: AppColors.night),
+                  onPressed: onOpenBazaars,
+                  icon: const Icon(Icons.add_business_outlined, size: 20),
+                  label: const Text('Book a stall'),
+                ),
+              ],
+            ),
+          );
+          if (box.maxWidth < 640) return text;
+          return SizedBox(
+            height: 196,
+            child: Row(children: [
+              Expanded(flex: 4, child: text),
+              const Expanded(flex: 7, child: MarketScene()),
+            ]),
+          );
+        }),
       ),
     );
   }
@@ -212,9 +230,9 @@ class _RevenuePanelState extends State<_RevenuePanel> {
             style: const TextStyle(color: AppColors.muted)),
         const SizedBox(height: 12),
         SizedBox(
-          height: 190,
+          height: 214,
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            for (final bar in bars)
+            for (final (i, bar) in bars.indexed)
               Expanded(
                 child: Tooltip(
                   message: '${bar.$1}: ${money(bar.$2)}',
@@ -222,7 +240,16 @@ class _RevenuePanelState extends State<_RevenuePanel> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
+                      if (bar.$2 > 0)
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(money(bar.$2),
+                              style: const TextStyle(
+                                  fontSize: 12.5, fontWeight: FontWeight.w600)),
+                        ),
+                      const SizedBox(height: 4),
                       ChartBar(
+                          strong: i == bars.length - 1,
                           height:
                               top == 0 ? 2 : math.max(2, 150 * bar.$2 / top)),
                       const SizedBox(height: 6),
@@ -259,10 +286,11 @@ class _RecentPanel extends StatelessWidget {
               for (final row in rows)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
+                  leading: NameBadge('${row['customer_name']}'),
                   title: Text('${row['customer_name']}',
                       style: const TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(
-                      '${row['location_name']}, stall ${row['stall_number']}\n${showDate(row['booking_date'])}'),
+                      '${row['location_name']}, stall ${row['stall_number']}'),
                   trailing: row['booking_status'] == 'CONFIRMED'
                       ? Text(money(row['total_charges']),
                           style: const TextStyle(

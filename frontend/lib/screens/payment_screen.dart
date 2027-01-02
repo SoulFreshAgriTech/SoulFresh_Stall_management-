@@ -5,6 +5,7 @@ import '../core/api.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/modern.dart';
 
 /// What a payment is for. Shown while paying and on the receipt.
 typedef PaymentFor = ({
@@ -112,7 +113,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
           padding: const EdgeInsets.all(20),
           child: Narrow(
             width: 480,
-            child: Form(
+            child: FormCard(
+                child: Form(
               key: _form,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -190,7 +192,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                       onPressed: _save),
                 ],
               ),
-            ),
+            )),
           ),
         ),
       ),

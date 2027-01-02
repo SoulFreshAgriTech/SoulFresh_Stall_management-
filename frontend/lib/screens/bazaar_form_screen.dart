@@ -6,6 +6,7 @@ import '../core/models.dart';
 import '../core/places.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/modern.dart';
 import '../widgets/date_bar.dart';
 import '../widgets/place_fields.dart';
 
@@ -176,7 +177,8 @@ class _BazaarFormScreenState extends State<BazaarFormScreen> {
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
           child: Narrow(
-            child: Form(
+            child: FormCard(
+                child: Form(
               key: _form,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -241,7 +243,7 @@ class _BazaarFormScreenState extends State<BazaarFormScreen> {
                       onPressed: _save),
                 ],
               ),
-            ),
+            )),
           ),
         ),
       ),

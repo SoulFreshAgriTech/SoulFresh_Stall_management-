@@ -107,7 +107,11 @@ class _StructureScreenState extends State<StructureScreen> {
   Future<void> _edit() async {
     if (!await _maySave() || !mounted) return;
     final saved = await openPage<bool>(
-        context, LayoutEditorScreen(bazaarId: widget.bazaarId));
+        context,
+        Theme(
+          data: classicTheme(),
+          child: LayoutEditorScreen(bazaarId: widget.bazaarId),
+        ));
     if (saved == true) _load();
   }
 

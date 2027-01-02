@@ -72,11 +72,14 @@ class _CustomerPickerScreenState extends State<CustomerPickerScreen> {
                       );
                     }
                     return ListView.builder(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.all(16),
                       itemCount: shown.length,
-                      itemBuilder: (context, i) => CustomerTile(
-                        customer: shown[i],
-                        onTap: () => Navigator.pop(context, shown[i]),
+                      itemBuilder: (context, i) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: CustomerTile(
+                          customer: shown[i],
+                          onTap: () => Navigator.pop(context, shown[i]),
+                        ),
                       ),
                     );
                   },

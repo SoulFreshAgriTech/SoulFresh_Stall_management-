@@ -116,7 +116,7 @@ class _DayBazaarsState extends State<DayBazaars> {
         sliver: SliverGrid(
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
             maxCrossAxisExtent: 420,
-            mainAxisExtent: 408,
+            mainAxisExtent: 426,
             mainAxisSpacing: 14,
             crossAxisSpacing: 14,
           ),

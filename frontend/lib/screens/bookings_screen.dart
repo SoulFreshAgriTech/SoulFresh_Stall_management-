@@ -4,6 +4,7 @@ import '../core/api.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/modern.dart';
 import '../widgets/date_bar.dart';
 import 'booking_detail_screen.dart';
 
@@ -113,35 +114,32 @@ class _BookingsScreenState extends State<BookingsScreen> {
   }
 
   Widget _tile(Map<String, dynamic> row, VoidCallback reload) {
-    return Panel(
-      padding: EdgeInsets.zero,
-      child: ListTile(
-        title: Text('${row['customer_name']}',
-            style: const TextStyle(fontWeight: FontWeight.w700)),
-        subtitle: Text(
-            '${row['location_name']}, stall ${row['stall_number']}\n${showDate(row['booking_date'])} · ${row['customer_mobile']}'),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+    final confirmed = row['booking_status'] == 'CONFIRMED';
+    return RecordRow(
+      name: '${row['customer_name']}',
+      subtitle: '${row['location_name']}, stall ${row['stall_number']}',
+      details: [
+        (Icons.calendar_today_outlined, showDate(row['booking_date'])),
+        (Icons.phone_outlined, '${row['customer_mobile']}'),
+      ],
+      trailing: SizedBox(
+        width: 92,
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
-          mainAxisSize: MainAxisSize.min,
           children: [
             Text(money(row['total_charges']),
                 style:
-                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-            Text(titleCase('${row['booking_status']}'),
-                style: TextStyle(
-                    fontSize: 13,
-                    color: row['booking_status'] == 'CONFIRMED'
-                        ? AppColors.free
-                        : AppColors.muted)),
+                    const TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+            confirmed ? const Pill.free('Confirmed') : const Pill('Cancelled'),
           ],
         ),
-        onTap: () async {
-          await openPage<void>(context,
-              BookingDetailScreen(bookingId: row['booking_id'] as int));
-          reload();
-        },
       ),
+      onTap: () async {
+        await openPage<void>(
+            context, BookingDetailScreen(bookingId: row['booking_id'] as int));
+        reload();
+      },
     );
   }
 }

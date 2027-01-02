@@ -39,9 +39,114 @@ class AppColors {
   /// Only for errors and for cancelling or deleting.
   static const error = Color(0xFFB3261E);
   static const errorSoft = Color(0xFFFBE9E7);
+
+  /// Evening colours for the menu and for the login and registration pages.
+  static const night = Color(0xFF12284F);
+  static const nightHouse = Color(0xFF1A3567);
+  static const nightGround = Color(0xFF0C1D3C);
+
+  /// Small bright accents.
+  static const amber = Color(0xFFFFC857);
+  static const coral = Color(0xFFF2815B);
+
+  static const page = Color(0xFFF2F5FA);
+  static const input = Color(0xFFF6F8FC);
 }
 
+/// Marks the new look. The stall structure page is shown with [classicTheme],
+/// which does not have it, so that page keeps its own look.
+class ModernLook extends ThemeExtension<ModernLook> {
+  const ModernLook();
+
+  static bool of(BuildContext context) =>
+      Theme.of(context).extension<ModernLook>() != null;
+
+  @override
+  ModernLook copyWith() => this;
+
+  @override
+  ModernLook lerp(ModernLook? other, double t) => this;
+}
+
+/// The look of every page except the stall structure.
 ThemeData buildTheme() {
+  final base = classicTheme();
+  OutlineInputBorder border(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: color, width: width),
+      );
+  final shape = RoundedRectangleBorder(borderRadius: BorderRadius.circular(12));
+  const lineBlue = Color(0xFFD9E1EE);
+  return base.copyWith(
+    extensions: const [ModernLook()],
+    scaffoldBackgroundColor: AppColors.page,
+    dividerColor: const Color(0xFFE6EBF4),
+    dividerTheme: const DividerThemeData(color: Color(0xFFE6EBF4)),
+    appBarTheme: const AppBarTheme(
+      backgroundColor: AppColors.page,
+      foregroundColor: AppColors.ink,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      centerTitle: false,
+      toolbarHeight: 64,
+      titleTextStyle: TextStyle(
+          fontFamily: 'Mukta',
+          fontSize: 24,
+          fontWeight: FontWeight.w700,
+          color: AppColors.ink),
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: AppColors.input,
+      hoverColor: const Color(0xFFEFF3FA),
+      prefixIconColor: AppColors.muted,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: border(lineBlue),
+      enabledBorder: border(lineBlue),
+      focusedBorder: border(AppColors.royal, 2),
+      errorBorder: border(AppColors.error),
+      focusedErrorBorder: border(AppColors.error, 2),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: base.filledButtonTheme.style!.copyWith(
+        shape: WidgetStatePropertyAll(shape),
+        elevation: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.hovered) ? 3 : 0),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: base.outlinedButtonTheme.style!.copyWith(
+        shape: WidgetStatePropertyAll(shape),
+        side: const WidgetStatePropertyAll(BorderSide(color: lineBlue)),
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: SegmentedButton.styleFrom(
+        backgroundColor: AppColors.surface,
+        foregroundColor: AppColors.muted,
+        selectedBackgroundColor: AppColors.royal,
+        selectedForegroundColor: Colors.white,
+        side: const BorderSide(color: lineBlue),
+        shape: shape,
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: AppColors.surface,
+      side: const BorderSide(color: lineBlue),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
+    ),
+    navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: Colors.transparent,
+      indicatorColor: AppColors.blueSoft,
+    ),
+  );
+}
+
+/// The look of the stall structure page.
+ThemeData classicTheme() {
   final scheme = ColorScheme.fromSeed(
     seedColor: AppColors.royal,
     primary: AppColors.royal,
