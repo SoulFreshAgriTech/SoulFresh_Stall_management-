@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../core/api.dart';
+import '../core/format.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/modern.dart';
 import '../widgets/cards.dart';
 import 'bazaars_screen.dart';
 import 'bookings_screen.dart';
@@ -68,19 +70,35 @@ class _ShellScreenState extends State<ShellScreen> {
       return Scaffold(
         body: Row(children: [
           _sideMenu(sections, index),
-          const VerticalDivider(width: 1, thickness: 1),
           Expanded(
             child: SafeArea(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-                    child: Text(current.title,
-                        style: const TextStyle(
-                            fontSize: 28, fontWeight: FontWeight.w700)),
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
+                    child: Row(children: [
+                      Expanded(
+                        child: Text(current.title,
+                            style: const TextStyle(
+                                fontSize: 30,
+                                height: 1.2,
+                                fontWeight: FontWeight.w700)),
+                      ),
+                      const Icon(Icons.calendar_today_outlined,
+                          size: 17, color: AppColors.muted),
+                      const SizedBox(width: 8),
+                      Text(longDate(today()),
+                          style: const TextStyle(
+                              color: AppColors.muted, fontSize: 15)),
+                    ]),
                   ),
-                  Expanded(child: body),
+                  Expanded(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      child: body,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -110,22 +128,24 @@ class _ShellScreenState extends State<ShellScreen> {
 
   Widget _sideMenu(List<_Section> sections, int index) {
     return Material(
-      color: AppColors.surface,
+      color: AppColors.night,
       child: SafeArea(
         right: false,
         child: SizedBox(
-          width: 244,
+          width: 236,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              const AwningEdge(color: AppColors.coral, height: 20),
               const Padding(
-                padding: EdgeInsets.fromLTRB(20, 24, 16, 20),
+                padding: EdgeInsets.fromLTRB(20, 22, 16, 22),
                 child: Row(children: [
-                  IconBadge(Icons.storefront, color: AppColors.royal, size: 38),
+                  IconBadge(Icons.storefront, color: AppColors.amber, size: 40),
                   SizedBox(width: 12),
                   Expanded(
                     child: Text('Stall Management',
                         style: TextStyle(
+                            color: Colors.white,
                             fontSize: 18,
                             height: 1.2,
                             fontWeight: FontWeight.w700)),
@@ -138,17 +158,20 @@ class _ShellScreenState extends State<ShellScreen> {
                   children: [
                     for (var i = 0; i < sections.length; i++)
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 2),
+                        padding: const EdgeInsets.only(bottom: 4),
                         child: ListTile(
                           selected: i == index,
                           contentPadding:
-                              const EdgeInsets.symmetric(horizontal: 10),
+                              const EdgeInsets.symmetric(horizontal: 14),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12)),
-                          selectedTileColor: AppColors.mintSoft,
-                          selectedColor: AppColors.forest,
-                          textColor: AppColors.ink,
-                          iconColor: AppColors.muted,
+                          selectedTileColor: Colors.white,
+                          selectedColor: AppColors.royalDeep,
+                          textColor: const Color(0xFFD5E0F2),
+                          iconColor: const Color(0xFF9DB4DA),
+                          hoverColor: i == index
+                              ? Colors.white
+                              : const Color(0xFF23427B),
                           leading: Icon(sections[i].icon),
                           title: Text(sections[i].title,
                               style: const TextStyle(
@@ -159,21 +182,36 @@ class _ShellScreenState extends State<ShellScreen> {
                   ],
                 ),
               ),
-              const Divider(height: 1),
-              ListTile(
-                textColor: AppColors.ink,
-                iconColor: AppColors.ink,
-                title: Text(session.user?.name ?? '',
-                    maxLines: 1, overflow: TextOverflow.ellipsis),
-                subtitle: Text(session.isMainAdmin ? 'Main admin' : 'Sub-admin',
-                    style: const TextStyle(color: AppColors.muted)),
-                trailing: IconButton(
-                  tooltip: 'Log out',
-                  onPressed: _logout,
-                  icon: const Icon(Icons.logout),
-                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 8, 16),
+                child: Row(children: [
+                  NameBadge(session.user?.name ?? '', size: 40),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(session.user?.name ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600)),
+                        Text(session.isMainAdmin ? 'Main admin' : 'Sub-admin',
+                            style: const TextStyle(
+                                color: Color(0xFFAFC2E2), fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Log out',
+                    onPressed: _logout,
+                    color: const Color(0xFFD5E0F2),
+                    icon: const Icon(Icons.logout),
+                  ),
+                ]),
               ),
-              const SizedBox(height: 8),
             ],
           ),
         ),

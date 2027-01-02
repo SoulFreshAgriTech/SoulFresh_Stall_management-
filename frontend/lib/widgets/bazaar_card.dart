@@ -9,6 +9,7 @@ import '../screens/bazaar_form_screen.dart';
 import '../screens/structure_screen.dart';
 import 'cards.dart';
 import 'common.dart';
+import 'modern.dart';
 import 'stall_map.dart';
 
 /// One bazaar with a small picture of its structure. A tap opens it.
@@ -42,7 +43,11 @@ class BazaarCard extends StatelessWidget {
 
   Future<void> _open(BuildContext context) async {
     await openPage<void>(
-        context, StructureScreen(bazaarId: bazaar.id, date: date));
+        context,
+        Theme(
+          data: classicTheme(),
+          child: StructureScreen(bazaarId: bazaar.id, date: date),
+        ));
     onChanged();
   }
 
@@ -118,6 +123,11 @@ class BazaarCard extends StatelessWidget {
                 Text(footer!,
                     maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet),
               const SizedBox(height: 10),
+              Padding(
+                padding: const EdgeInsets.only(right: 8, bottom: 8),
+                child: BookedBar(
+                    booked: bazaar.total - bazaar.free, total: bazaar.total),
+              ),
               Row(children: [
                 Expanded(
                   child: Text(

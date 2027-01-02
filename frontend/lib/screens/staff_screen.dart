@@ -4,6 +4,7 @@ import '../core/api.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/modern.dart';
 
 typedef _Data = ({
   List<Map<String, dynamic>> requests,
@@ -69,11 +70,12 @@ class StaffScreen extends StatelessWidget {
                         for (final s in data.staff)
                           SwitchListTile(
                             contentPadding: EdgeInsets.zero,
+                            secondary: NameBadge('${s['name']}'),
                             title: Text('${s['name']}',
                                 style: const TextStyle(
                                     fontWeight: FontWeight.w600)),
                             subtitle: Text(
-                                '${s['username']} · ${s['is_active'] == true ? 'active' : 'inactive'}'),
+                                '${s['username']}, ${s['is_active'] == true ? 'active' : 'inactive'}'),
                             value: s['is_active'] == true,
                             onChanged: (on) async {
                               await attempt(context, () async {
@@ -96,43 +98,52 @@ class StaffScreen extends StatelessWidget {
       BuildContext context, Map<String, dynamic> request, VoidCallback reload) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Wrap(
-        spacing: 12,
-        runSpacing: 8,
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('${request['name']}',
-                  style: const TextStyle(
-                      fontSize: 16, fontWeight: FontWeight.w700)),
-              Text(
-                  '${request['username']} · asked ${showDate(request['created_at'])}',
-                  style: const TextStyle(color: AppColors.muted)),
-            ],
+      child: LayoutBuilder(builder: (context, box) {
+        final who = Row(children: [
+          NameBadge('${request['name']}'),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('${request['name']}',
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.w700)),
+                Text(
+                    '${request['username']}, asked on ${showDate(request['created_at'])}',
+                    style: const TextStyle(color: AppColors.muted)),
+              ],
+            ),
           ),
-          Row(mainAxisSize: MainAxisSize.min, children: [
-            OutlinedButton(
-              onPressed: () => _reject(context, request, reload),
-              child: const Text('Reject'),
-            ),
-            const SizedBox(width: 8),
-            BusyButton(
-              label: 'Approve',
-              onPressed: () async {
-                await attempt(context, () async {
-                  await api
-                      .patch('/subadmins/requests/${request['id']}/approve');
-                }, success: '${request['name']} can now log in');
-                reload();
-              },
-            ),
-          ]),
-        ],
-      ),
+        ]);
+        final buttons = Row(mainAxisSize: MainAxisSize.min, children: [
+          OutlinedButton(
+            onPressed: () => _reject(context, request, reload),
+            child: const Text('Reject'),
+          ),
+          const SizedBox(width: 8),
+          BusyButton(
+            label: 'Approve',
+            onPressed: () async {
+              await attempt(context, () async {
+                await api.patch('/subadmins/requests/${request['id']}/approve');
+              }, success: '${request['name']} can now log in');
+              reload();
+            },
+          ),
+        ]);
+        if (box.maxWidth < 520) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              who,
+              const SizedBox(height: 10),
+              Align(alignment: Alignment.centerRight, child: buttons),
+            ],
+          );
+        }
+        return Row(children: [Expanded(child: who), buttons]);
+      }),
     );
   }
 }

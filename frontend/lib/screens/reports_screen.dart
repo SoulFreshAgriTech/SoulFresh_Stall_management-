@@ -80,32 +80,44 @@ class _ReportsScreenState extends State<ReportsScreen> {
       return const Text('Add a bazaar to see its totals here.',
           style: TextStyle(color: AppColors.muted));
     }
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: DataTable(
-        columnSpacing: 28,
-        columns: const [
-          DataColumn(label: Text('Bazaar')),
-          DataColumn(label: Text('Location')),
-          DataColumn(label: Text('Bookings'), numeric: true),
-          DataColumn(label: Text('Cancelled'), numeric: true),
-          DataColumn(label: Text('Booked value'), numeric: true),
-          DataColumn(label: Text('Collected'), numeric: true),
-          DataColumn(label: Text('To collect'), numeric: true),
-        ],
-        rows: [
-          for (final r in rows)
-            DataRow(cells: [
-              DataCell(Text('${r['location_name']}')),
-              DataCell(Text('${r['city']}')),
-              DataCell(Text('${r['confirmed_bookings']}')),
-              DataCell(Text('${r['cancelled_bookings']}')),
-              DataCell(Text(money(r['confirmed_booking_amount']))),
-              DataCell(Text(money(r['total_collection']))),
-              DataCell(Text(money(r['pending_amount']))),
-            ]),
-        ],
-      ),
+    return LayoutBuilder(
+      builder: (context, box) => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: box.maxWidth),
+              child: DataTable(
+                columnSpacing: 28,
+                horizontalMargin: 16,
+                headingRowColor: const WidgetStatePropertyAll(AppColors.page),
+                headingTextStyle: const TextStyle(
+                    fontFamily: 'Mukta',
+                    color: AppColors.muted,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600),
+                dividerThickness: 0.6,
+                columns: const [
+                  DataColumn(label: Text('Bazaar')),
+                  DataColumn(label: Text('Location')),
+                  DataColumn(label: Text('Bookings'), numeric: true),
+                  DataColumn(label: Text('Cancelled'), numeric: true),
+                  DataColumn(label: Text('Booked value'), numeric: true),
+                  DataColumn(label: Text('Collected'), numeric: true),
+                  DataColumn(label: Text('To collect'), numeric: true),
+                ],
+                rows: [
+                  for (final r in rows)
+                    DataRow(cells: [
+                      DataCell(Text('${r['location_name']}',
+                          style: const TextStyle(fontWeight: FontWeight.w600))),
+                      DataCell(Text('${r['city']}')),
+                      DataCell(Text('${r['confirmed_bookings']}')),
+                      DataCell(Text('${r['cancelled_bookings']}')),
+                      DataCell(Text(money(r['confirmed_booking_amount']))),
+                      DataCell(Text(money(r['total_collection']))),
+                      DataCell(Text(money(r['pending_amount']))),
+                    ]),
+                ],
+              ))),
     );
   }
 

@@ -7,6 +7,7 @@ import '../core/places.dart';
 import '../core/session.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/modern.dart';
 import '../widgets/date_bar.dart';
 import '../widgets/bazaar_card.dart';
 import '../widgets/cards.dart';
@@ -294,50 +295,56 @@ class _BazaarsScreenState extends State<BazaarsScreen> {
     }
     const badges = [
       AppColors.royal,
-      AppColors.mint,
-      AppColors.steel,
+      AppColors.coral,
       AppColors.forest,
+      AppColors.amber,
     ];
     return [
       _title('Choose an area'),
-      _grid(names.length, 460, 190, (i) {
+      _grid(names.length, 460, 214, (i) {
         final name = names[i];
         final bazaars =
             all.where((b) => _same(b.place.corporation, name)).toList();
-        final places = {for (final b in bazaars) placeKey(b.place.location)};
         final free = bazaars.fold<int>(0, (sum, b) => sum + b.free);
+        final total = bazaars.fold<int>(0, (sum, b) => sum + b.total);
         return PlainCard(
           onTap: () => _goTo(name),
-          child: Padding(
-            padding: const EdgeInsets.all(22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                IconBadge(Icons.location_city,
-                    color: badges[i % badges.length], size: 42),
-                const Spacer(),
-                Text(_corporationTitle(name),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 24,
-                        height: 1.2,
-                        fontWeight: FontWeight.w700)),
-                Text(findCorporation(name)?.fullName ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.muted)),
-                Text(
-                    bazaars.isEmpty
-                        ? 'No bazaars yet'
-                        : '${_count(bazaars.length)} in ${places.length} '
-                            '${places.length == 1 ? 'location' : 'locations'}'
-                            ', $free stalls free',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600)),
-              ],
-            ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AwningEdge(color: badges[i % badges.length], height: 26),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(22, 10, 22, 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(_corporationTitle(name),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 28,
+                              height: 1.25,
+                              fontWeight: FontWeight.w700)),
+                      Text(findCorporation(name)?.fullName ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: AppColors.muted)),
+                      const Spacer(),
+                      BookedBar(booked: total - free, total: total),
+                      const SizedBox(height: 10),
+                      Text(
+                          bazaars.isEmpty
+                              ? 'No bazaars yet'
+                              : '${_count(bazaars.length)}, $free of $total stalls free',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         );
       }),
@@ -449,7 +456,7 @@ class _BazaarsScreenState extends State<BazaarsScreen> {
       _grid(
           bazaars.length,
           420,
-          374,
+          392,
           (i) =>
               BazaarCard(bazaar: bazaars[i], date: _date, onChanged: reload)),
     ];

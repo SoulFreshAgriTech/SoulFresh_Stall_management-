@@ -5,6 +5,7 @@ import '../core/session.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
 import '../widgets/cards.dart';
+import '../widgets/modern.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -40,23 +41,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 400),
-              child: PlainCard(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(28, 32, 28, 20),
-                  child: Form(key: _form, child: _fields()),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return EntryPage(
+      title: 'Every stall, every bazaar',
+      text: 'See what is free, book it and collect the payment.',
+      child: Form(key: _form, child: _fields()),
     );
   }
 
@@ -65,29 +53,22 @@ class _LoginScreenState extends State<LoginScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Align(
-            alignment: Alignment.centerLeft,
-            child:
-                IconBadge(Icons.storefront, color: AppColors.royal, size: 52),
-          ),
-          const SizedBox(height: 18),
-          const Text('Stall Management',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700)),
+          const Row(children: [
+            IconBadge(Icons.storefront, color: AppColors.royal, size: 44),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text('Stall Management',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            ),
+          ]),
+          const SizedBox(height: 28),
+          const Text('Welcome back',
+              style: TextStyle(
+                  fontSize: 32, height: 1.2, fontWeight: FontWeight.w700)),
           const Text('Log in to see bazaars and book stalls.',
               style: TextStyle(color: AppColors.muted, fontSize: 16)),
-          const SizedBox(height: 20),
-          if (_error != null) ...[
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.errorSoft,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child:
-                  Text(_error!, style: const TextStyle(color: AppColors.error)),
-            ),
-            const SizedBox(height: 16),
-          ],
+          const SizedBox(height: 24),
+          if (_error != null) ErrorBox(_error!),
           Field(
             label: 'Username',
             controller: _username,
@@ -111,12 +92,14 @@ class _LoginScreenState extends State<LoginScreen> {
                   : Icons.visibility_off_outlined),
             ),
           ),
+          const SizedBox(height: 4),
           BusyButton(label: 'Log in', onPressed: _login),
-          const SizedBox(height: 8),
-          TextButton(
+          const SizedBox(height: 12),
+          OutlinedButton(
             onPressed: () => openPage<void>(context, const RegisterScreen()),
-            child: const Text('New staff member? Request an account'),
+            child: const Text('New sub-admin? Register here'),
           ),
+          const SizedBox(height: 8),
           TextButton(
             onPressed: () => showServerDialog(context),
             child: const Text('Server address',

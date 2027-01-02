@@ -4,6 +4,7 @@ import '../core/api.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/modern.dart';
 import 'customer_form_screen.dart';
 
 class CustomersScreen extends StatefulWidget {
@@ -87,12 +88,9 @@ class _CustomersScreenState extends State<CustomersScreen> {
                         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                         itemCount: shown.length,
                         separatorBuilder: (_, __) => const SizedBox(height: 8),
-                        itemBuilder: (context, i) => Panel(
-                          padding: EdgeInsets.zero,
-                          child: CustomerTile(
-                            customer: shown[i],
-                            onTap: () => _open(shown[i], reload),
-                          ),
+                        itemBuilder: (context, i) => CustomerTile(
+                          customer: shown[i],
+                          onTap: () => _open(shown[i], reload),
                         ),
                       ),
                     ),
@@ -112,23 +110,16 @@ class CustomerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final extra = [customer.business, customer.product]
-        .where((t) => t.isNotEmpty)
-        .join(' · ');
-    return ListTile(
-      leading: CircleAvatar(
-        backgroundColor: AppColors.mintSoft,
-        foregroundColor: AppColors.forest,
-        child: Text(customer.name.isEmpty
-            ? '?'
-            : customer.name.characters.first.toUpperCase()),
-      ),
-      title: Text(customer.name,
-          style: const TextStyle(fontWeight: FontWeight.w700)),
-      subtitle:
-          Text(extra.isEmpty ? customer.mobile : '${customer.mobile}\n$extra'),
+    return RecordRow(
+      name: customer.name,
+      subtitle: customer.business,
+      details: [
+        (Icons.phone_outlined, customer.mobile),
+        if (customer.product.isNotEmpty)
+          (Icons.shopping_basket_outlined, customer.product),
+      ],
       trailing: customer.isActive
-          ? const Icon(Icons.chevron_right)
+          ? const Icon(Icons.chevron_right, color: AppColors.muted)
           : const Pill('Inactive'),
       onTap: onTap,
     );

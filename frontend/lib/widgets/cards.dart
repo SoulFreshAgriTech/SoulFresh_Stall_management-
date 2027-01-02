@@ -19,6 +19,7 @@ class _PlainCardState extends State<PlainCard> {
 
   @override
   Widget build(BuildContext context) {
+    if (ModernLook.of(context)) return _modern();
     return Material(
       color: AppColors.surface,
       clipBehavior: Clip.antiAlias,
@@ -33,6 +34,37 @@ class _PlainCardState extends State<PlainCard> {
               onHover: (on) => setState(() => _hover = on),
               child: widget.child,
             ),
+    );
+  }
+
+  /// No line, a soft shadow. The card comes forward under the mouse.
+  Widget _modern() {
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.night.withAlpha(_hover ? 36 : 15),
+            blurRadius: _hover ? 22 : 14,
+            offset: Offset(0, _hover ? 8 : 4),
+          ),
+        ],
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        clipBehavior: Clip.antiAlias,
+        borderRadius: BorderRadius.circular(18),
+        child: widget.onTap == null
+            ? widget.child
+            : InkWell(
+                hoverColor: Colors.transparent,
+                onTap: widget.onTap,
+                onHover: (on) => setState(() => _hover = on),
+                child: widget.child,
+              ),
+      ),
     );
   }
 }
@@ -64,18 +96,21 @@ class IconBadge extends StatelessWidget {
 
 /// One column of a chart.
 class ChartBar extends StatelessWidget {
-  const ChartBar({super.key, required this.height});
+  const ChartBar({super.key, required this.height, this.strong = false});
 
   final double height;
+  final bool strong;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => AnimatedContainer(
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeOutCubic,
         height: height,
         constraints: const BoxConstraints(maxWidth: 34),
         margin: const EdgeInsets.symmetric(horizontal: 3),
-        decoration: const BoxDecoration(
-          color: AppColors.steel,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(6)),
+        decoration: BoxDecoration(
+          color: strong ? AppColors.royal : const Color(0xFFC9DAF2),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
         ),
       );
 }

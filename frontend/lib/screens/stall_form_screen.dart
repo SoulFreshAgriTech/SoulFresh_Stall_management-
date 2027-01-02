@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/api.dart';
 import '../core/models.dart';
 import '../widgets/common.dart';
+import '../widgets/modern.dart';
 import '../widgets/stall_type_widgets.dart';
 
 /// Details of one stall. Its place on the map is changed in the editor.
@@ -58,7 +59,8 @@ class _StallFormScreenState extends State<StallFormScreen> {
         padding: const EdgeInsets.all(20),
         child: Narrow(
           width: 480,
-          child: Form(
+          child: FormCard(
+              child: Form(
             key: _form,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -97,7 +99,7 @@ class _StallFormScreenState extends State<StallFormScreen> {
                 BusyButton(label: 'Save changes', onPressed: _save),
               ],
             ),
-          ),
+          )),
         ),
       ),
     );

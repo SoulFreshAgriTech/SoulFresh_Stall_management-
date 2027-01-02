@@ -7,6 +7,7 @@ import '../core/api.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../widgets/common.dart';
+import '../widgets/modern.dart';
 import '../widgets/stall_type_widgets.dart';
 
 /// Add or edit a customer. Returns the saved customer.
@@ -198,7 +199,8 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
         padding: const EdgeInsets.all(20),
         child: Narrow(
           width: 560,
-          child: Form(
+          child: FormCard(
+              child: Form(
             key: _form,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -249,7 +251,7 @@ class _CustomerFormScreenState extends State<CustomerFormScreen> {
                     onPressed: _save),
               ],
             ),
-          ),
+          )),
         ),
       ),
     );
